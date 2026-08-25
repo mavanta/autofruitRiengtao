@@ -85,6 +85,46 @@ local function SendNotification(title, text, duration)
     end)
 end
 
+local function SelectTeam()
+    pcall(function()
+        if not game:IsLoaded() then game.Loaded:Wait() end
+        task.wait(3)
+        
+        local realteam = getgenv().autoteam or "Pirates"
+        local pg = plr:FindFirstChild("PlayerGui")
+        if not pg then return end
+        
+        local mainmal = pg:FindFirstChild("Main (minimal)")
+        if not mainmal then return end
+        
+        local chooseTeam = mainmal:FindFirstChild("ChooseTeam")
+        if not chooseTeam then return end
+        
+        local container = chooseTeam:FindFirstChild("Container")
+        if not container then return end
+        
+        local teamContainer = container:FindFirstChild(realteam)
+        if not teamContainer then return end
+        
+        local frame = teamContainer:FindFirstChild("Frame")
+        if not frame then return end
+        
+        local chooseteambtn = frame:FindFirstChild("TextButton")
+        if not chooseteambtn then return end
+        
+        local inset = GuiService:GetGuiInset()
+        local pos = chooseteambtn.AbsolutePosition
+        local size = chooseteambtn.AbsoluteSize
+        local x = pos.X + size.X / 2
+        local y = pos.Y + size.Y / 2 + inset.Y
+        
+        VirtualInputManager:SendMouseButtonEvent(x, y, 0, true, game, 0)
+        task.wait()
+        VirtualInputManager:SendMouseButtonEvent(x, y, 0, false, game, 0)
+        task.wait(2.5)
+    end)
+end
+
 local function isInCharacter(obj)
     local parent = obj.Parent
     while parent do
@@ -165,6 +205,7 @@ local function storeAllFruits()
     
     return stored
 end
+SelectTeam()
 
 local found = ScanFruits()
 if #found > 0 then
