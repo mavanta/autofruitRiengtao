@@ -210,6 +210,8 @@ local function storeAllFruits()
     
     return stored
 end
+
+task.wait(3)
 SelectTeam()
 
 local found = ScanFruits()
