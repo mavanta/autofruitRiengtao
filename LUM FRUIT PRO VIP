@@ -1,0 +1,183 @@
+local FruitFarmRunning = false
+if FruitFarmRunning then return end
+FruitFarmRunning = true
+
+getgenv().WebhookUrl = getgenv().WebhookUrl or ""
+getgenv().autoteam = getgenv().autoteam or "Pirates"
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+local GuiService = game:GetService("GuiService")
+
+local plr = Players.LocalPlayer
+local Remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("CommF_")
+if not Remote then 
+    script:Destroy() 
+    return 
+end
+
+local CONFIG = {
+    FruitList = {
+        "Dragon-Dragon", "Kitsune-Kitsune", "Leopard-Leopard", "Spirit-Spirit",
+        "Control-Control", "Venom-Venom", "Shadow-Shadow", "Dough-Dough",
+        "T-Rex-T-Rex", "Mammoth-Mammoth", "Gravity-Gravity", "Blizzard-Blizzard",
+        "Pain-Pain", "Rumble-Rumble", "Portal-Portal", "Phoenix-Phoenix",
+        "Sound-Sound", "Spider-Spider", "Love-Love", "Buddha-Buddha",
+        "Quake-Quake", "Magma-Magma", "Ghost-Ghost", "Barrier-Barrier",
+        "Rubber-Rubber", "Light-Light", "Diamond-Diamond", "Dark-Dark",
+        "Sand-Sand", "Ice-Ice", "Falcon-Falcon", "Flame-Flame",
+        "Spike-Spike", "Smoke-Smoke", "Bomb-Bomb", "Spring-Spring",
+        "Chop-Chop", "Spin-Spin", "Rocket-Rocket", "Eagle-Eagle",
+        "Creation-Creation", "Lightning-Lightning", "Gas-Gas",
+        "Tiger-Tiger", "Yeti-Yeti",
+    }
+}
+
+local FruitInternal = {
+    ["Rocket Fruit"] = "Rocket-Rocket",
+    ["Spin Fruit"] = "Spin-Spin",
+    ["Blade Fruit"] = "Blade-Blade",
+    ["Spring Fruit"] = "Spring-Spring",
+    ["Bomb Fruit"] = "Bomb-Bomb",
+    ["Smoke Fruit"] = "Smoke-Smoke",
+    ["Spike Fruit"] = "Spike-Spike",
+    ["Flame Fruit"] = "Flame-Flame",
+    ["Ice Fruit"] = "Ice-Ice",
+    ["Sand Fruit"] = "Sand-Sand",
+    ["Dark Fruit"] = "Dark-Dark",
+    ["Eagle Fruit"] = "Eagle-Eagle",
+    ["Diamond Fruit"] = "Diamond-Diamond",
+    ["Light Fruit"] = "Light-Light",
+    ["Rubber Fruit"] = "Rubber-Rubber",
+    ["Ghost Fruit"] = "Ghost-Ghost",
+    ["Magma Fruit"] = "Magma-Magma",
+    ["Quake Fruit"] = "Quake-Quake",
+    ["Buddha Fruit"] = "Buddha-Buddha",
+    ["Love Fruit"] = "Love-Love",
+    ["Creation Fruit"] = "Creation-Creation",
+    ["Spider Fruit"] = "Spider-Spider",
+    ["Sound Fruit"] = "Sound-Sound",
+    ["Phoenix Fruit"] = "Phoenix-Phoenix",
+    ["Portal Fruit"] = "Portal-Portal",
+    ["Lightning Fruit"] = "Lightning-Lightning",
+    ["Pain Fruit"] = "Pain-Pain",
+    ["Blizzard Fruit"] = "Blizzard-Blizzard",
+    ["Gravity Fruit"] = "Gravity-Gravity",
+    ["Mammoth Fruit"] = "Mammoth-Mammoth",
+    ["T-Rex Fruit"] = "T-Rex-T-Rex",
+    ["Dough Fruit"] = "Dough-Dough",
+    ["Shadow Fruit"] = "Shadow-Shadow",
+    ["Venom Fruit"] = "Venom-Venom",
+    ["Gas Fruit"] = "Gas-Gas",
+    ["Spirit Fruit"] = "Spirit-Spirit",
+    ["Tiger Fruit"] = "Tiger-Tiger",
+    ["Yeti Fruit"] = "Yeti-Yeti",
+    ["Kitsune Fruit"] = "Kitsune-Kitsune",
+    ["Control Fruit"] = "Control-Control",
+    ["Dragon Fruit"] = "Dragon-Dragon"
+}
+
+local function SendNotification(title, text, duration)
+    duration = duration or 5
+    pcall(function()
+        GuiService:AddNotification(title, text, Enum.NotificationDuration[Enum.NotificationDuration.Name[duration]] or Enum.NotificationDuration.Long)
+    end)
+end
+
+local function isInCharacter(obj)
+    local parent = obj.Parent
+    while parent do
+        if parent:FindFirstChild("Humanoid") then
+            return true
+        end
+        parent = parent.Parent
+    end
+    return false
+end
+
+local function BringFruit(tool)
+    if not tool or not tool:IsA("Tool") then return false end
+    if not string.find(tool.Name, "Fruit") then return false end
+    if isInCharacter(tool) then return false end
+    
+    local hrp = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+    local handle = tool:FindFirstChild("Handle")
+    
+    if hrp and handle then
+        handle.CFrame = hrp.CFrame + Vector3.new(0, 0, 0)
+        return true
+    end
+    return false
+end
+
+local function ScanFruits()
+    local found = {}
+    pcall(function()
+        for _, v in ipairs(Workspace:GetDescendants()) do
+            if v:IsA("Tool") and string.find(v.Name, "Fruit") then
+                local isValid = false
+                for _, fruitName in ipairs(CONFIG.FruitList) do
+                    local shortName = string.gsub(fruitName, "-.*", "")
+                    if string.find(v.Name, fruitName) or string.find(v.Name, shortName) then
+                        isValid = true
+                        break
+                    end
+                end
+                if isValid then
+                    if BringFruit(v) then
+                        table.insert(found, v.Name)
+                    end
+                    task.wait(0.3)
+                end
+            end
+        end
+    end)
+    return found
+end
+
+local function storeAllFruits()
+    local stored = {}
+    local function tryStore(tool)
+        if not tool or not tool:IsA("Tool") then return end
+        if not string.find(tool.Name, "Fruit") then return end
+        local internal = FruitInternal[tool.Name]
+        if not internal then return end
+        
+        local success, result = pcall(function()
+            return Remote:InvokeServer("StoreFruit", internal, tool)
+        end)
+        
+        if success and result then
+            table.insert(stored, tool.Name)
+        end
+    end
+    
+    for _, tool in ipairs(plr.Backpack:GetChildren()) do
+        tryStore(tool)
+    end
+    
+    if plr.Character then
+        for _, tool in ipairs(plr.Character:GetChildren()) do
+            tryStore(tool)
+        end
+    end
+    
+    return stored
+end
+
+local found = ScanFruits()
+if #found > 0 then
+    local stored = storeAllFruits()
+    if #stored == 0 then
+        task.wait(1)
+        stored = storeAllFruits()
+    end
+    
+    if #stored > 0 then
+        SendNotification("✅ Thành công!", "Đã lưu trữ " .. #stored .. " trái!", 5)
+    else
+        SendNotification("❌ Thất bại", "Không thể lưu trữ trái!", 5)
+    end
+else
+end
