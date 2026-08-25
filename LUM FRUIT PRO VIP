@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local GuiService = game:GetService("GuiService")
 
+local VirtualInputManager = game:GetService("VirtualInputManager")
 local plr = Players.LocalPlayer
 local Remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("CommF_")
 if not Remote then 
@@ -79,11 +80,15 @@ local FruitInternal = {
 }
 
 local function SendNotification(title, text, duration)
-    duration = duration or 5
     pcall(function()
-        GuiService:AddNotification(title, text, Enum.NotificationDuration[Enum.NotificationDuration.Name[duration]] or Enum.NotificationDuration.Long)
+        game:GetService("StarterGui"):SetCore("SendNotification", {
+            Title = title,
+            Text = text,
+            Duration = duration or 5
+        })
     end)
 end
+
 
 local function SelectTeam()
     pcall(function()
